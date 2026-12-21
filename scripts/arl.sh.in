@@ -1,0 +1,103 @@
+#!/bin/sh
+# AlephN Reciprocal License 1.0. Run from the project root.
+# The final command calls this function only after the whole body has arrived.
+arl_main() (
+    set -eu
+    export LC_ALL=C
+    fail() { printf 'ARL: %s\n' "$*" >&2; exit 1; }
+    usage() { printf '%s\n' 'Usage: sh arl.sh new | replace' 'Run from the project root. Only replace can change an existing license.'; }
+    case "$#" in
+        0) usage; exit 0 ;;
+        1) ;;
+        *) usage >&2; exit 2 ;;
+    esac
+    case "$1" in
+        new|replace) mode=$1 ;;
+        -h|--help) usage; exit 0 ;;
+        *) usage >&2; exit 2 ;;
+    esac
+    printf 'Project: %s\n' "$(pwd -P)"
+    printf '%s\n' 'ARL 1.0 is source-available with eligibility conditions and no OSI approval.' \
+        'Only license work you control. Check contributor consent and retain third-party notices.' \
+        'Existing grants still apply to earlier releases. Read https://alephn.org/licenses/arl-1.0'
+    inspect_root() {
+        found=
+        for entry in ./*; do
+            [ -e "$entry" ] || [ -L "$entry" ] || continue
+            case "$entry" in
+                ./[Ll][Ii][Cc][Ee][Nn][CcSs][Ee]*|./[Cc][Oo][Pp][Yy][Ii][Nn][Gg]*|./[Uu][Nn][Ll][Ii][Cc][Ee][Nn][Ss][Ee]*) ;;
+                *) continue ;;
+            esac
+            [ ! -L "$entry" ] && [ -f "$entry" ] || fail "Check $entry manually. Links and directories are left alone."
+            lower=$(printf '%s' "$entry" | tr '[:upper:]' '[:lower:]')
+            case "$lower" in
+                ./license|./license.txt|./license.md|./licence|./licence.txt|./licence.md|./copying|./copying.txt|./copying.md) ;;
+                *) fail "Check $entry manually before choosing terms." ;;
+            esac
+            case "$entry" in
+                *[!a-zA-Z./]*) fail "Unusual license path. Review manually." ;;
+            esac
+            [ -z "$found" ] || fail "Multiple license files ($found, $entry). Review their scope manually."
+            found=$entry
+        done
+    }
+    inspect_root
+    if [ "$mode" = new ]; then
+        [ -z "$found" ] || fail "$found already exists. Use replace only if authorized."
+        target=./LICENSE
+    else
+        [ -n "$found" ] || fail 'No supported license found. Use new to create LICENSE.'
+        target=$found
+    fi
+    printf 'Target: %s\n' "$target"
+    staging=$(mktemp -d ./.arl-tmp.XXXXXXXX) || fail 'Cannot create staging directory.'
+    # Invoked on exit through the trap below.
+    # shellcheck disable=SC2329
+    cleanup() {
+        rm -f "$staging/terms" "$staging/before"
+        rmdir "$staging" 2>/dev/null || :
+    }
+    trap cleanup EXIT
+    trap 'exit 1' HUP INT TERM
+    cat > "$staging/terms" <<'END_ALEPHN_TERMS'
+@@TERMS@@
+END_ALEPHN_TERMS
+    if command -v sha256sum >/dev/null 2>&1; then
+        digest=$(sha256sum < "$staging/terms")
+    elif command -v shasum >/dev/null 2>&1; then
+        digest=$(shasum -a 256 < "$staging/terms")
+    else
+        fail 'Need sha256sum or shasum to check the embedded license.'
+    fi
+    [ "${digest%% *}" = '@@SHA@@' ] || fail 'The embedded license failed its checksum.'
+    if [ "$mode" = new ]; then
+        inspect_root
+        [ -z "$found" ] || fail 'A license appeared during the operation.'
+        ln "$staging/terms" "$target" || fail 'Could not create LICENSE without overwriting an existing path.'
+        [ "$staging/terms" -ef "$target" ] || fail 'Unexpected target. Check the project directory.'
+    else
+        if cmp -s "$staging/terms" "$target"; then
+            printf '%s\n' 'ARL 1.0 is already in place. No changes.'
+            exit 0
+        fi
+        cp -p "$target" "$staging/before" || fail 'Cannot read the original license.'
+        backup="./.arl-backup-${staging##*.}"
+        printf 'Replacing %s removes its old text, including any notices.\n' "$target"
+        printf 'Original will be saved to %s. Keep the backup out of your release.\n' "$backup"
+        printf '%s' 'If you hold the necessary rights, type REPLACE to continue: ' >&2
+        if ! IFS= read -r answer </dev/tty; then fail 'Run replace in an interactive terminal.'; fi
+        [ "$answer" = REPLACE ] || fail 'Cancelled. Original preserved.'
+        inspect_root
+        if [ "$found" != "$target" ] || ! cmp -s "$staging/before" "$target"; then
+            fail 'License changed. Review it and try again.'
+        fi
+        ln "$staging/before" "$backup" || fail 'Cannot save backup.'
+        if [ ! -f "$backup" ] || [ -L "$backup" ] || ! cmp -s "$backup" "$target"; then
+            fail 'Backup check failed.'
+        fi
+        mv -f "$staging/terms" "$target" || fail "Replacement failed. Backup: $backup"
+        printf 'Backup: %s\n' "$backup"
+    fi
+    printf 'Applied ARL 1.0 to %s. Review notices, README, file headers and package metadata before publishing.\n' "$target"
+)
+arl_main "$@"

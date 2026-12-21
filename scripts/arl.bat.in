@@ -1,0 +1,68 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+set "ARL_ACTION="
+if not "%~2"=="" goto usage
+if /I "%~1"=="new" set "ARL_ACTION=new"
+if /I "%~1"=="replace" set "ARL_ACTION=replace"
+if not defined ARL_ACTION goto usage
+set "ARL_FILE=%~f0"
+"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe" -NoLogo -NoProfile -Command ^
+ "$ErrorActionPreference = 'Stop';" ^
+ "try {" ^
+ " $dir = (Get-Location).ProviderPath; $mode = $env:ARL_ACTION;" ^
+ " Write-Host ('Project: ' + $dir);" ^
+ " Write-Host 'ARL 1.0 is source-available with eligibility conditions and no OSI approval.';" ^
+ " Write-Host 'Only license work you control. Check contributor consent and retain third-party notices.';" ^
+ " Write-Host 'Existing grants still apply to earlier releases. Read https://alephn.org/licenses/arl-1.0';" ^
+ " function InspectRoot {" ^
+ "   $hits = @(Get-ChildItem -LiteralPath $dir -Force | Where-Object { $_.Name -match '^(licen[cs]e|copying|unlicense)' });" ^
+ "   if ($hits.Count -gt 1) { throw 'Multiple license paths. Review their scope manually.' };" ^
+ "   if ($hits.Count) {" ^
+ "     $item = $hits[0];" ^
+ "     if ($item.PSIsContainer -or ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) -or $item.Name -notmatch '^(licen[cs]e|copying)(\.(txt|md))?$') { throw ('Review this path manually: ' + $item.Name) };" ^
+ "     return $item.FullName" ^
+ "   }" ^
+ " };" ^
+ " $old = InspectRoot;" ^
+ " if ($mode -eq 'new' -and $old) { throw ('License already present: ' + $old) };" ^
+ " if ($mode -eq 'replace' -and !$old) { throw 'No license found. Use new to create LICENSE.' };" ^
+ " $target = if ($old) { $old } else { Join-Path $dir 'LICENSE' };" ^
+ " Write-Host ('Target: ' + $target);" ^
+ " $utf = New-Object System.Text.UTF8Encoding($false);" ^
+ " $scriptText = [IO.File]::ReadAllText($env:ARL_FILE,$utf).Replace([string][char]13,'');" ^
+ " $marker = [char]10 + ':ARL_TERMS' + [char]10;" ^
+ " $offset = $scriptText.IndexOf($marker,[StringComparison]::Ordinal);" ^
+ " if ($offset -lt 0) { throw 'Missing embedded license.' };" ^
+ " $data = $utf.GetBytes($scriptText.Substring($offset + $marker.Length));" ^
+ " $sha = [Security.Cryptography.SHA256]::Create();" ^
+ " $expected = '@@SHA@@';" ^
+ " if ([BitConverter]::ToString($sha.ComputeHash($data)).Replace('-','') -ne $expected) { throw 'License checksum failed.' };" ^
+ " $id = [guid]::NewGuid().ToString('N');" ^
+ " if ($old) {" ^
+ "   $before = (Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash;" ^
+ "   if ($before -eq $expected) { Write-Host 'ARL 1.0 is already in place. No changes.'; exit 0 };" ^
+ "   $backup = Join-Path $dir ('.arl-backup-' + $id);" ^
+ "   Write-Host 'Replacing the file removes its old text, including any notices. Keep the backup out of your release.';" ^
+ "   Write-Host ('Backup: ' + $backup);" ^
+ "   if ((Read-Host 'If you hold the necessary rights, type REPLACE to continue') -cne 'REPLACE') { throw 'Cancelled. Original preserved.' }" ^
+ " };" ^
+ " $temp = Join-Path $dir ('.arl-tmp-' + $id);" ^
+ " $stream = [IO.File]::Open($temp,[IO.FileMode]::CreateNew,[IO.FileAccess]::Write,[IO.FileShare]::None);" ^
+ " try {" ^
+ "   try { $stream.Write($data,0,$data.Length) } finally { $stream.Dispose() };" ^
+ "   if ((InspectRoot) -cne $old) { throw 'License paths changed. Review and retry.' };" ^
+ "   if ($old) {" ^
+ "     if ((Get-FileHash -LiteralPath $old -Algorithm SHA256).Hash -ne $before) { throw 'License changed. Review and retry.' };" ^
+ "     [IO.File]::Replace($temp,$old,$backup)" ^
+ "   } else { [IO.File]::Move($temp,$target) }" ^
+ " } finally { if ([IO.File]::Exists($temp)) { [IO.File]::Delete($temp) } };" ^
+ " Write-Host 'Applied ARL 1.0. Review notices, README, file headers and package metadata before publishing.';" ^
+ " exit 0" ^
+ "} catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }"
+exit /b %errorlevel%
+:usage
+echo Usage: arl.bat new ^| replace
+echo Run from the project root. Only replace can change an existing license.
+exit /b 2
+:ARL_TERMS
+@@TERMS@@

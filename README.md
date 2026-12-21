@@ -4,6 +4,12 @@ This repository holds the authoritative release files for ARL 1.0. The designate
 
 ARL permits commercial use, proprietary development, training and distillation by eligible licensees. Certain restrictions on research, competition and access to advertised AI capabilities can affect eligibility across an entity. ARL has no OSI approval. The custom reference `LicenseRef-AlephN-ARL-1.0` identifies the text in projects and software bills of materials.
 
+## Apply from a project root
+
+In your project root, run `curl -fsSL https://alephn.org/arl.sh | sh -s -- new` on macOS or Linux. In Windows PowerShell, run `& ([scriptblock]::Create((curl.exe -fsSL https://alephn.org/arl.ps1 | Out-String))) new`. Use `replace` in place of `new` to confirm an authorized change and back up the prior file. See the [adoption guide](HOW-TO-APPLY.md) and [script checksums](SCRIPT-SHA256SUMS).
+
+The scripts are distributed independently of the frozen legal texts. Regenerate them with `python3 scripts/build.py` and check them in temporary directories with `python3 scripts/test_apply.py`.
+
 ## Use version 1.0
 
 - [How to apply ARL](HOW-TO-APPLY.md) includes file notices and examples for npm, Cargo and SPDX.

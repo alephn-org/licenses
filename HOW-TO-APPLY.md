@@ -6,6 +6,29 @@ Use this guide if you hold the relevant rights and want to make eligibility depe
 
 Identify the copyright holders and the rights they can grant. Check contributor permissions, prior licensing commitments and dependencies. Obtain any required consent before changing terms. Existing grants remain subject to their designated terms. Mark the first release using ARL and list the files, documentation, data or other materials it covers. Keep third-party notices, assets and dependencies under their own applicable terms.
 
+## Apply from the project root
+
+Run one command from the project root. Choose the line for your operating system. The script runs in memory and verifies the English license before writing it.
+
+**macOS or Linux**
+
+~~~sh
+curl -fsSL https://alephn.org/arl.sh | sh -s -- new
+~~~
+
+**Windows PowerShell**
+
+~~~powershell
+& ([scriptblock]::Create((curl.exe -fsSL https://alephn.org/arl.ps1 | Out-String))) new
+~~~
+
+To replace an existing license, change the final `new` to `replace`. Confirm that you have the right to change the terms and preserve third-party notices. On Unix the script needs `sha256sum` or `shasum`.
+
+- `new` stops when a license is already present. `replace` needs one file named LICENSE, LICENCE or COPYING, optionally ending in .txt or .md. The scripts preserve the filename. They stop on ambiguous notices and links.
+- Check the printed project path and target. Type `REPLACE` to proceed. Any other answer cancels. An identical ARL file stays unchanged.
+- The script saves a separate `.arl-backup-…` copy of the previous file. Copy that file back to the original path to undo the change. Keep the backup out of the release.
+- Restore required attribution and copyright notices from the previous license in an appropriate file before distribution. Check the grant, README, source headers and package declarations. An earlier release keeps its original grant.
+
 ## 2. Include the license and identify the grant
 
 Copy [ARL-1.0.txt](ARL-1.0.txt) unchanged to `LICENSE` at the root of the project. Leave the sample appendix inside that copy unchanged. Add a notice in your own README and replace the bracketed fields below. State any exclusions explicitly.

@@ -1,2 +1,5 @@
 * text=auto eol=lf
 *.pdf binary
+arl.bat -text
+arl.sh text eol=lf
+arl.ps1 text eol=lf
