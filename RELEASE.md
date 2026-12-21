@@ -2,7 +2,7 @@
 
 ARL 1.0 grants eligible developers permission to use, modify, distribute and commercially exploit designated material, including in proprietary systems. It places conditions on eligibility when a general-purpose AI provider restricts protected research or competition, or engages in specified misleading or discriminatory practices. The license includes limited exceptions and an affiliate test. It requires no general disclosure of source code, model weights or training data.
 
-Read the [English terms](https://alephn.org/licenses/arl-1.0/) before adoption. ARL is a custom license without OSI approval. Review the [adoption guide](https://github.com/alephn-org/licenses/blob/v1.0.0/HOW-TO-APPLY.md) and [design rationale](https://alephn.org/rfc/0001/) for examples and unresolved legal questions.
+Read the [English terms](ARL-1.0.txt) before adoption. ARL is a custom license without OSI approval. Review the [adoption guide](https://github.com/alephn-org/licenses/blob/main/HOW-TO-APPLY.md) and [design rationale](https://github.com/alephn-org/rfcs/blob/main/RFC-0001.md) for examples and unresolved legal questions.
 
 ## Release files
 
