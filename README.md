@@ -1,34 +1,38 @@
 # AlephN Reciprocal License
 
-This repository holds the authoritative release files for ARL 1.0. The designated English terms govern, subject to Section 11. Use the [plain text](ARL-1.0.txt) for copying and comparison. The [Markdown edition](ARL-1.0.md) and [print edition](ARL-1.0.pdf) present the same terms.
+[Read ARL 1.0 on GitHub](templates/LICENSE.md) · [Plain text](ARL-1.0.txt) · [PDF](ARL-1.0.pdf)
+
+For your repository, use [LICENSE.md](templates/LICENSE.md). Open the file outline to jump to any of the 11 sections or the appendix. Follow a numbered reference to read the cited section in the same file. The source wraps at 76 characters. The wording matches the released English text.
 
 ARL permits commercial use, proprietary development, training and distillation by eligible licensees. Certain restrictions on research, competition and access to advertised AI capabilities can affect eligibility across an entity. ARL has no OSI approval. The custom reference `LicenseRef-AlephN-ARL-1.0` identifies the text in projects and software bills of materials.
 
 ## Apply from a project root
 
-The commands below use the scripts published in [this revision](https://github.com/alephn-org/licenses/tree/413c31af084630c3ba505c293b8f0f9e5edb7282). Review the scripts and [checksums](https://github.com/alephn-org/licenses/blob/413c31af084630c3ba505c293b8f0f9e5edb7282/SCRIPT-SHA256SUMS) before running them. Choose your platform and run the command in the project root.
+Both commands create `LICENSE.md` in a project with no existing license. Use `new` for a plain-text `LICENSE`.
+
+The commands below use the scripts published in [this revision](https://github.com/alephn-org/licenses/tree/d192cfa5561c58f932e8e918ff48d618844e7096). Review the scripts and [checksums](https://github.com/alephn-org/licenses/blob/d192cfa5561c58f932e8e918ff48d618844e7096/SCRIPT-SHA256SUMS) before running them. Choose your platform and run the command in the project root.
 
 **macOS or Linux**
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/alephn-org/licenses/413c31af084630c3ba505c293b8f0f9e5edb7282/arl.sh | sh -s -- new
+curl -fsSL https://raw.githubusercontent.com/alephn-org/licenses/d192cfa5561c58f932e8e918ff48d618844e7096/arl.sh | sh -s -- new-md
 ```
 
 **Windows PowerShell**
 
 ```powershell
-& ([scriptblock]::Create((curl.exe -fsSL https://raw.githubusercontent.com/alephn-org/licenses/413c31af084630c3ba505c293b8f0f9e5edb7282/arl.ps1 | Out-String))) new
+& ([scriptblock]::Create((curl.exe -fsSL https://raw.githubusercontent.com/alephn-org/licenses/d192cfa5561c58f932e8e918ff48d618844e7096/arl.ps1 | Out-String))) new-md
 ```
 
-To change an existing license, verify contributor permissions and preserve third-party notices. Change the final argument to `replace`. The script asks for confirmation and saves a backup. Earlier grants remain in effect. See the [adoption guide](HOW-TO-APPLY.md).
+To change an existing license, verify contributor permissions and preserve third-party notices. Change the final argument to `replace`. The script asks for confirmation and saves a backup. It preserves the filename and writes Markdown for a `.md` file. Earlier grants remain in effect. See the [adoption guide](HOW-TO-APPLY.md).
 
 The scripts are distributed independently of the frozen legal texts. Regenerate them with `python3 scripts/build.py` and check them in temporary directories with `python3 scripts/test_apply.py`.
 
 ## Use version 1.0
 
 - [How to apply ARL](HOW-TO-APPLY.md) includes file notices and examples for npm, Cargo and SPDX.
-- [Read the terms online](https://github.com/alephn-org/licenses/releases/tag/v1.0.0) or [compare the text file](https://github.com/alephn-org/licenses/blob/v1.0.0/ARL-1.0.txt).
-- [Release notes](RELEASE.md) describe the scope of `v1.0.0`. [SHA256SUMS](SHA256SUMS) identifies the three release files.
+- [View the frozen release](https://github.com/alephn-org/licenses/releases/tag/v1.0.0) or [compare the text file](https://github.com/alephn-org/licenses/blob/v1.0.0/ARL-1.0.txt).
+- [Release notes](RELEASE.md) describe the scope of `v1.0.0`. [SHA256SUMS](SHA256SUMS) identifies the three release files, including the [original Markdown edition](ARL-1.0.md).
 
 From this directory, run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Verify against a trusted copy of the manifest. The SHA-256 digest of the English plain text is `371e104d406db6beb3c239f7fb1a78a236c6f11ebc29c1e89ba49f2962bf8f9b`.
 
