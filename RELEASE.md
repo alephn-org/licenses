@@ -2,7 +2,7 @@
 
 [Read the full license](ARL-1.0.md) · [Download LICENSE.md](https://alephn.org/licenses/arl-1.0/LICENSE.md) · [GitHub Release](https://github.com/alephn-org/licenses/releases/tag/v1.0.0)
 
-For a project repository, save the [formatted edition](templates/LICENSE.md) as `LICENSE.md`. It includes section links, separate paragraphs for definitions and a copyable notice. Source lines wrap at 76 characters. Its SHA-256 is `627cb7d03884d50c74344ba8bf1e8e9e57dc683fdc0ab5172720456f2d1b495c`.
+For a project repository, save the [formatted edition](templates/LICENSE.md) as `LICENSE.md`. It uses headings and plain paragraphs. The appendix includes a sample notice. Source lines wrap at 76 characters. Its SHA-256 is `5e847955766574d87c2e0e348733b8aadbb6081ef563e3b9d33082feeccb5942`.
 
 This edition was prepared after publication. It matches the English wording and punctuation of ARL 1.0. The root `ARL-1.0.md` on the main branch uses this layout. To verify a file, use the checksum for the edition you downloaded.
 

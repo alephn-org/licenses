@@ -2,7 +2,7 @@
 
 [Read ARL 1.0](ARL-1.0.md) · [Download LICENSE.md](https://alephn.org/licenses/arl-1.0/LICENSE.md) · [Plain text](ARL-1.0.txt) · [PDF](ARL-1.0.pdf) · [Release](https://github.com/alephn-org/licenses/releases/tag/v1.0.0)
 
-Place [LICENSE.md](templates/LICENSE.md) in the root of your project. The file includes all 11 sections and the appendix. Use the GitHub outline to jump to a heading or follow a reference such as [Section 5](ARL-1.0.md#5-limited-exceptions) to check the exceptions.
+Place [LICENSE.md](templates/LICENSE.md) in the root of your project. The file includes all 11 sections and the appendix. Open the file outline on GitHub to jump to a section.
 
 ARL permits commercial use, proprietary development, training and distillation by eligible licensees. Certain restrictions on research, competition and access to advertised AI capabilities can affect eligibility across an entity. ARL has no OSI approval. The custom reference `LicenseRef-AlephN-ARL-1.0` identifies the text in projects and software bills of materials.
 
@@ -10,18 +10,18 @@ ARL permits commercial use, proprietary development, training and distillation b
 
 Both commands create `LICENSE.md` in a project with no existing license. Use `new` for a plain-text `LICENSE`.
 
-The commands below use the scripts published in [this revision](https://github.com/alephn-org/licenses/tree/d192cfa5561c58f932e8e918ff48d618844e7096). Review the scripts and [checksums](https://github.com/alephn-org/licenses/blob/d192cfa5561c58f932e8e918ff48d618844e7096/SCRIPT-SHA256SUMS) before running them. Choose your platform and run the command in the project root.
+The commands below use the scripts published in [this revision](https://github.com/alephn-org/licenses/tree/571bebeef76b465319aead0932d0a1d1c5911e37). Review the scripts and [checksums](https://github.com/alephn-org/licenses/blob/571bebeef76b465319aead0932d0a1d1c5911e37/SCRIPT-SHA256SUMS) before running them. Choose your platform and run the command in the project root.
 
-**macOS or Linux**
+### macOS or Linux
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/alephn-org/licenses/d192cfa5561c58f932e8e918ff48d618844e7096/arl.sh | sh -s -- new-md
+curl -fsSL https://raw.githubusercontent.com/alephn-org/licenses/571bebeef76b465319aead0932d0a1d1c5911e37/arl.sh | sh -s -- new-md
 ```
 
-**Windows PowerShell**
+### Windows PowerShell
 
 ```powershell
-& ([scriptblock]::Create((curl.exe -fsSL https://raw.githubusercontent.com/alephn-org/licenses/d192cfa5561c58f932e8e918ff48d618844e7096/arl.ps1 | Out-String))) new-md
+& ([scriptblock]::Create((curl.exe -fsSL https://raw.githubusercontent.com/alephn-org/licenses/571bebeef76b465319aead0932d0a1d1c5911e37/arl.ps1 | Out-String))) new-md
 ```
 
 To change an existing license, verify contributor permissions and preserve third-party notices. Change the final argument to `replace`. The script asks for confirmation and saves a backup. It preserves the filename and writes Markdown for a `.md` file. Earlier grants remain in effect. See the [adoption guide](HOW-TO-APPLY.md).
