@@ -5,14 +5,14 @@ arl_main() (
     set -eu
     export LC_ALL=C
     fail() { printf 'ARL: %s\n' "$*" >&2; exit 1; }
-    usage() { printf '%s\n' 'Usage: sh arl.sh new | replace' 'Run from the project root. Only replace can change an existing license.'; }
+    usage() { printf '%s\n' 'Usage: sh arl.sh new | new-md | replace' 'Run from the project root. Use new for LICENSE or new-md for LICENSE.md. Only replace changes an existing file.'; }
     case "$#" in
         0) usage; exit 0 ;;
         1) ;;
         *) usage >&2; exit 2 ;;
     esac
     case "$1" in
-        new|replace) mode=$1 ;;
+        new|new-md|replace) mode=$1 ;;
         -h|--help) usage; exit 0 ;;
         *) usage >&2; exit 2 ;;
     esac
@@ -42,11 +42,12 @@ arl_main() (
         done
     }
     inspect_root
-    if [ "$mode" = new ]; then
+    if [ "$mode" != replace ]; then
         [ -z "$found" ] || fail "$found already exists. Use replace only if authorized."
         target=./LICENSE
+        if [ "$mode" = new-md ]; then target=./LICENSE.md; fi
     else
-        [ -n "$found" ] || fail 'No supported license found. Use new to create LICENSE.'
+        [ -n "$found" ] || fail 'No supported license found. Use new for LICENSE or new-md for LICENSE.md.'
         target=$found
     fi
     printf 'Target: %s\n' "$target"
@@ -59,9 +60,20 @@ arl_main() (
     }
     trap cleanup EXIT
     trap 'exit 1' HUP INT TERM
-    cat > "$staging/terms" <<'END_ALEPHN_TERMS'
+    case "$target" in
+        *.[Mm][Dd])
+            expected='@@MD_SHA@@'
+            cat > "$staging/terms" <<'END_ALEPHN_MARKDOWN'
+@@MARKDOWN@@
+END_ALEPHN_MARKDOWN
+            ;;
+        *)
+            expected='@@SHA@@'
+            cat > "$staging/terms" <<'END_ALEPHN_TERMS'
 @@TERMS@@
 END_ALEPHN_TERMS
+            ;;
+    esac
     if command -v sha256sum >/dev/null 2>&1; then
         digest=$(sha256sum < "$staging/terms")
     elif command -v shasum >/dev/null 2>&1; then
@@ -69,11 +81,11 @@ END_ALEPHN_TERMS
     else
         fail 'Need sha256sum or shasum to check the embedded license.'
     fi
-    [ "${digest%% *}" = '@@SHA@@' ] || fail 'The embedded license failed its checksum.'
-    if [ "$mode" = new ]; then
+    [ "${digest%% *}" = "$expected" ] || fail 'The embedded license failed its checksum.'
+    if [ "$mode" != replace ]; then
         inspect_root
         [ -z "$found" ] || fail 'A license appeared during the operation.'
-        ln "$staging/terms" "$target" || fail 'Could not create LICENSE without overwriting an existing path.'
+        ln "$staging/terms" "$target" || fail "Could not create $target without overwriting an existing path."
         [ "$staging/terms" -ef "$target" ] || fail 'Unexpected target. Check the project directory.'
     else
         if cmp -s "$staging/terms" "$target"; then

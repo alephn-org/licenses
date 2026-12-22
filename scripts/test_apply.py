@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 base=Path(__file__).resolve().parents[1]
 license_text=(base/'ARL-1.0.txt').read_bytes()
+license_markdown=(base/'templates/LICENSE.md').read_bytes()
 windows=os.name=='nt'
 
 class Apply(unittest.TestCase):
@@ -69,8 +70,31 @@ class Apply(unittest.TestCase):
         self.assertNotEqual(self.invoke('invalid').returncode,0)
         self.assertEqual(list(self.root.iterdir()),[])
 
+    def test_new_markdown(self):
+        md=self.root/'LICENSE.md'
+        r=self.invoke('new-md')
+        self.assertEqual(r.returncode,0,r)
+        self.assertEqual(md.read_bytes(),license_markdown)
+        for mode in ('new','new-md'):
+            self.assertNotEqual(self.invoke(mode).returncode,0)
+        self.assertEqual(self.invoke('replace').returncode,0)
+        self.assertEqual(md.read_bytes(),license_markdown)
+        self.assertEqual(list(self.root.iterdir()),[md])
+
+    def test_replace_plain(self):
+        old=self.root/'COPYING.txt'
+        old.write_bytes(b'old notice')
+        self.assertNotEqual(self.invoke('new-md').returncode,0)
+        self.assertEqual(old.read_bytes(),b'old notice')
+        r=self.invoke('replace','REPLACE')
+        self.assertEqual(r.returncode,0,r)
+        self.assertEqual(old.read_bytes(),license_text)
+        backups=list(self.root.glob('.arl-backup-*'))
+        self.assertEqual(len(backups),1)
+        self.assertEqual(backups[0].read_bytes(),b'old notice')
+
     def test_backup(self):
-        old=self.root/'LiCenCe.md'
+        old=self.root/'LiCenCe.Md'
         data=b'prior notice\r\nincluding non-ASCII bytes \xc3\xa9'
         old.write_bytes(data)
         self.assertNotEqual(self.invoke('new').returncode,0)
@@ -79,7 +103,8 @@ class Apply(unittest.TestCase):
         self.assertEqual(list(self.root.iterdir()),[old])
         r=self.invoke('replace','REPLACE')
         self.assertEqual(r.returncode,0,r)
-        self.assertEqual(old.read_bytes(),license_text)
+        self.assertEqual(old.read_bytes(),license_markdown)
+        self.assertEqual(self.invoke('replace').returncode,0)
         backups=list(self.root.glob('.arl-backup-*'))
         self.assertEqual(len(backups),1)
         self.assertEqual(backups[0].read_bytes(),data)
@@ -87,7 +112,7 @@ class Apply(unittest.TestCase):
     def test_ambiguous(self):
         self.lic.write_text('original')
         (self.root/'COPYING').write_text('second')
-        for mode in ('new','replace'):
+        for mode in ('new','new-md','replace'):
             self.assertNotEqual(self.invoke(mode).returncode,0)
         self.assertEqual(self.lic.read_text(),'original')
         self.assertEqual((self.root/'COPYING').read_text(),'second')
@@ -102,7 +127,7 @@ class Apply(unittest.TestCase):
         other=self.root/'other'
         other.write_text('protected')
         self.lic.symlink_to(other)
-        for mode in ('new','replace'):
+        for mode in ('new','new-md','replace'):
             self.assertNotEqual(self.invoke(mode).returncode,0)
         self.assertEqual(other.read_text(),'protected')
         self.assertTrue(self.lic.is_symlink())
@@ -110,9 +135,11 @@ class Apply(unittest.TestCase):
     @unittest.skipIf(windows,'POSIX pipe behavior')
     def test_incomplete_and_corrupt(self):
         script=(base/'arl.sh').read_bytes()
-        for data in [script[:len(script)//2],script.replace(b'Version 1.0',b'Version 1.1')]:
-            subprocess.run(['sh','-s','--','new'],cwd=self.root,input=data,capture_output=True,timeout=10)
-            self.assertEqual(list(self.root.iterdir()),[])
+        for mode,terms in [('new',license_text),('new-md',license_markdown)]:
+            damaged=script.replace(terms,terms[:-1]+b'!\n')
+            for data in [script[:len(script)//2],damaged]:
+                subprocess.run(['sh','-s','--',mode],cwd=self.root,input=data,capture_output=True,timeout=10)
+                self.assertEqual(list(self.root.iterdir()),[])
 
 if __name__=='__main__':
     unittest.main()

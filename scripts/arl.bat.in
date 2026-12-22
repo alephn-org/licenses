@@ -3,6 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 set "ARL_ACTION="
 if not "%~2"=="" goto usage
 if /I "%~1"=="new" set "ARL_ACTION=new"
+if /I "%~1"=="new-md" set "ARL_ACTION=new-md"
 if /I "%~1"=="replace" set "ARL_ACTION=replace"
 if not defined ARL_ACTION goto usage
 set "ARL_FILE=%~f0"
@@ -24,18 +25,23 @@ set "ARL_FILE=%~f0"
  "   }" ^
  " };" ^
  " $old = InspectRoot;" ^
- " if ($mode -eq 'new' -and $old) { throw ('License already present: ' + $old) };" ^
- " if ($mode -eq 'replace' -and !$old) { throw 'No license found. Use new to create LICENSE.' };" ^
- " $target = if ($old) { $old } else { Join-Path $dir 'LICENSE' };" ^
+ " if ($mode -ne 'replace' -and $old) { throw ('License already present: ' + $old) };" ^
+ " if ($mode -eq 'replace' -and !$old) { throw 'No license found. Use new for LICENSE or new-md for LICENSE.md.' };" ^
+ " $target = if ($old) { $old } elseif ($mode -eq 'new-md') { Join-Path $dir 'LICENSE.md' } else { Join-Path $dir 'LICENSE' };" ^
+ " $markdown = $target -match '\.md$';" ^
  " Write-Host ('Target: ' + $target);" ^
  " $utf = New-Object System.Text.UTF8Encoding($false);" ^
  " $scriptText = [IO.File]::ReadAllText($env:ARL_FILE,$utf).Replace([string][char]13,'');" ^
- " $marker = [char]10 + ':ARL_TERMS' + [char]10;" ^
- " $offset = $scriptText.IndexOf($marker,[StringComparison]::Ordinal);" ^
- " if ($offset -lt 0) { throw 'Missing embedded license.' };" ^
- " $data = $utf.GetBytes($scriptText.Substring($offset + $marker.Length));" ^
+ " $plainMarker = [char]10 + ':ARL_TERMS' + [char]10;" ^
+ " $mdMarker = [char]10 + ':ARL_MARKDOWN' + [char]10;" ^
+ " $plainStart = $scriptText.IndexOf($plainMarker,[StringComparison]::Ordinal);" ^
+ " $mdStart = $scriptText.IndexOf($mdMarker,[StringComparison]::Ordinal);" ^
+ " if ($plainStart -lt 0 -or $mdStart -le $plainStart) { throw 'Missing embedded license.' };" ^
+ " $plainStart += $plainMarker.Length;" ^
+ " $terms = if ($markdown) { $scriptText.Substring($mdStart + $mdMarker.Length) } else { $scriptText.Substring($plainStart,$mdStart + 1 - $plainStart) };" ^
+ " $data = $utf.GetBytes($terms);" ^
  " $sha = [Security.Cryptography.SHA256]::Create();" ^
- " $expected = '@@SHA@@';" ^
+ " $expected = if ($markdown) { '@@MD_SHA@@' } else { '@@SHA@@' };" ^
  " if ([BitConverter]::ToString($sha.ComputeHash($data)).Replace('-','') -ne $expected) { throw 'License checksum failed.' };" ^
  " $id = [guid]::NewGuid().ToString('N');" ^
  " if ($old) {" ^
@@ -61,8 +67,10 @@ set "ARL_FILE=%~f0"
  "} catch { [Console]::Error.WriteLine($_.Exception.Message); exit 1 }"
 exit /b %errorlevel%
 :usage
-echo Usage: arl.bat new ^| replace
-echo Run from the project root. Only replace can change an existing license.
+echo Usage: arl.bat new ^| new-md ^| replace
+echo Run from the project root. Use new for LICENSE or new-md for LICENSE.md. Only replace changes an existing file.
 exit /b 2
 :ARL_TERMS
 @@TERMS@@
+:ARL_MARKDOWN
+@@MARKDOWN@@
