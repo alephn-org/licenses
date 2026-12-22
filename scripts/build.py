@@ -13,10 +13,8 @@ markdown=(root/'templates/LICENSE.md').read_bytes()
 assert (root/'ARL-1.0.md').read_bytes()==markdown, 'Keep the main branch and project Markdown in sync'
 source=markdown.decode('utf-8')
 assert max(map(len,source.splitlines()))<=76, 'Wrap repository Markdown at 76 columns'
-# The repository copy may change presentation only. Compare every word and
-# punctuation mark, including the notice, before embedding either edition.
-plain=re.sub(r'^(?:#{1,2} |- |~~~(?:text)?$)', '', source, flags=re.M)
-plain=re.sub(r'\[([^\]]+)\]\(#[a-z0-9-]+\)',r'\1',plain).replace('**','')
+# Only heading prefixes and whitespace may differ from the published text.
+plain=re.sub(r'^#{1,2} ', '', source, flags=re.M)
 assert plain.split()==text.decode('utf-8').split(), 'Markdown differs from the released text'
 assert markdown.startswith(b'# ') and markdown.endswith(b'\n') and b'\r' not in markdown
 assert b'\nEND_ALEPHN_MARKDOWN\n' not in markdown and b'\n:ARL_MARKDOWN\n' not in markdown
