@@ -1,8 +1,8 @@
 # AlephN Reciprocal License
 
-[Read ARL 1.0 on GitHub](templates/LICENSE.md) · [Plain text](ARL-1.0.txt) · [PDF](ARL-1.0.pdf)
+[Read ARL 1.0](ARL-1.0.md) · [Download LICENSE.md](https://alephn.org/licenses/arl-1.0/LICENSE.md) · [Plain text](ARL-1.0.txt) · [PDF](ARL-1.0.pdf) · [Release](https://github.com/alephn-org/licenses/releases/tag/v1.0.0)
 
-For your repository, use [LICENSE.md](templates/LICENSE.md). Open the file outline to jump to any of the 11 sections or the appendix. Follow a numbered reference to read the cited section in the same file. The source wraps at 76 characters. The wording matches the released English text.
+Place [LICENSE.md](templates/LICENSE.md) in the root of your project. The file includes all 11 sections and the appendix. Use the GitHub outline to jump to a heading or follow a reference such as [Section 5](ARL-1.0.md#5-limited-exceptions) to check the exceptions.
 
 ARL permits commercial use, proprietary development, training and distillation by eligible licensees. Certain restrictions on research, competition and access to advertised AI capabilities can affect eligibility across an entity. ARL has no OSI approval. The custom reference `LicenseRef-AlephN-ARL-1.0` identifies the text in projects and software bills of materials.
 
@@ -31,13 +31,13 @@ The scripts are distributed independently of the frozen legal texts. Regenerate 
 ## Use version 1.0
 
 - [How to apply ARL](HOW-TO-APPLY.md) includes file notices and examples for npm, Cargo and SPDX.
-- [View the frozen release](https://github.com/alephn-org/licenses/releases/tag/v1.0.0) or [compare the text file](https://github.com/alephn-org/licenses/blob/v1.0.0/ARL-1.0.txt).
-- [Release notes](RELEASE.md) describe the scope of `v1.0.0`. [SHA256SUMS](SHA256SUMS) identifies the three release files, including the [original Markdown edition](ARL-1.0.md).
+- [Release notes](RELEASE.md) explain which Markdown file to use. The root Markdown and [project copy](templates/LICENSE.md) contain the same terms and formatting.
+- Use [SHA256SUMS](SHA256SUMS) to check this branch. For the [original Markdown](https://github.com/alephn-org/licenses/blob/v1.0.0/ARL-1.0.md), use the [v1.0.0 manifest](https://github.com/alephn-org/licenses/blob/v1.0.0/SHA256SUMS).
 
 From this directory, run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Verify against a trusted copy of the manifest. The SHA-256 digest of the English plain text is `371e104d406db6beb3c239f7fb1a78a236c6f11ebc29c1e89ba49f2962bf8f9b`.
 
 ## Version policy
 
-Keep the versioned files and release tag fixed. A change to the terms requires public review and a separately named version. Keep earlier releases available. Later guidance cannot change the version a licensor designated. The appendix explains how to identify a grant. A project must designate its own covered material.
+The original release files and tag are fixed. The main branch may improve the layout while preserving every word and punctuation mark. A change to the terms requires public review and a separately named version. Keep earlier releases available. Later guidance cannot change the version a licensor designated. The appendix explains how to identify a grant. A project must designate its own covered material.
 
 [RFC-0001](https://github.com/alephn-org/rfcs/blob/main/RFC-0001.md) documents the design and unresolved risks. [GitHub Discussions](https://github.com/alephn-org/rfcs/discussions) is the sole public review forum. Direct requests for additional rights to the relevant licensor. AlephN can grant permission only for rights it holds or is authorized to license.

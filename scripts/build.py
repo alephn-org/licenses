@@ -10,6 +10,7 @@ digest=sha256(text).hexdigest()
 assert digest=='371e104d406db6beb3c239f7fb1a78a236c6f11ebc29c1e89ba49f2962bf8f9b'
 assert text.endswith(b'\n') and b'\r' not in text
 markdown=(root/'templates/LICENSE.md').read_bytes()
+assert (root/'ARL-1.0.md').read_bytes()==markdown, 'Keep the main branch and project Markdown in sync'
 source=markdown.decode('utf-8')
 assert max(map(len,source.splitlines()))<=76, 'Wrap repository Markdown at 76 columns'
 # The repository copy may change presentation only. Compare every word and

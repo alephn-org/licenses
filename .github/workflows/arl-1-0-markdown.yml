@@ -1,0 +1,50 @@
+name: Publish the ARL 1.0 repository edition
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/arl-1-0-markdown.yml]
+
+permissions: {}
+
+jobs:
+  supplement:
+    if: github.repository == 'alephn-org/licenses'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Verify the repository edition and original release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: alephn-org/licenses
+        run: |
+          set -euo pipefail
+          gh api repos/alephn-org/licenses/releases/tags/v1.0.0 > release.json
+          gh api "repos/alephn-org/licenses/contents/ARL-1.0.md?ref=$GITHUB_SHA" -H 'Accept: application/vnd.github.raw+json' > LICENSE.md
+          python3 - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          release = json.loads(Path('release.json').read_text())
+          assert release['id'] == 491086451 and release['tag_name'] == 'v1.0.0'
+          assert not release['draft'] and not release['immutable']
+          assets = {a['name']: a for a in release['assets']}
+          expected = '627cb7d03884d50c74344ba8bf1e8e9e57dc683fdc0ab5172720456f2d1b495c'
+          assert hashlib.sha256(Path('LICENSE.md').read_bytes()).hexdigest() == expected
+          assert assets['SHA256SUMS']['digest'] == 'sha256:c71403074a9d9eebb2885f385c9939752c2b1f2dba4b466d08b5a9ebcc660c6e'
+          if 'LICENSE.md' in assets:
+              assert assets['LICENSE.md']['digest'] == 'sha256:' + expected
+          else:
+              Path('upload').touch()
+          body = release['body']
+          if '/releases/download/v1.0.0/LICENSE.md' not in body:
+              Path('notes.md').write_text("**For GitHub projects** · [Read the formatted license](https://github.com/alephn-org/licenses/blob/d192cfa5561c58f932e8e918ff48d618844e7096/templates/LICENSE.md) · [Download LICENSE.md](https://github.com/alephn-org/licenses/releases/download/v1.0.0/LICENSE.md)\n\nSave `LICENSE.md` in your project root. It has the same English terms, with linked section references and lines of up to 76 characters. This supplementary file was added after publication. Its SHA-256 is `627cb7d03884d50c74344ba8bf1e8e9e57dc683fdc0ab5172720456f2d1b495c`.\n\nThe original `SHA256SUMS` covers `ARL-1.0.txt`, `ARL-1.0.md` and `ARL-1.0.pdf`.\n\n---\n\n" + body)
+          PY
+          if [[ -f upload ]]; then
+            gh release upload v1.0.0 LICENSE.md
+          fi
+          gh release download v1.0.0 -p LICENSE.md -D verified
+          cmp LICENSE.md verified/LICENSE.md
+          if [[ -f notes.md ]]; then
+            gh release edit v1.0.0 --notes-file notes.md
+          fi
